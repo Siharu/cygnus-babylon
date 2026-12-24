@@ -1,0 +1,19 @@
+{
+  "name": "cygnus-babylon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A Different Sky — Standalone Babylon.js HD-2D 3D diorama vertical slice",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^7.40.0",
+    "@babylonjs/loaders": "^7.40.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

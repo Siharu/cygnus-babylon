@@ -1,0 +1,1310 @@
+{
+  "project": "Cygnus / A Different Sky",
+  "stage": "Complete Enemy Model & Animation Library (Batches 1-4 + Stage 2)",
+  "camera": {
+    "projection": "orthographic",
+    "pitch_deg": 35.264,
+    "px_per_projected_meter": 55.0,
+    "directions_row_order": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+    ],
+    "mirrored": false,
+    "outline_hex": "#0B0E13"
+  },
+  "creatures": [
+    {
+      "id": "husk_skoth",
+      "name": "Skoth",
+      "category": "husks",
+      "subtitle": "The First Rejection (Human-looking Husk)",
+      "provisional": false,
+      "cell_w": 64,
+      "cell_h": 96,
+      "blend_source": "assets/enemies/blender_source/husks/husk_skoth.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_skoth.glb",
+      "glb_verified": {
+        "bytes": 412700,
+        "triangles": 1070,
+        "bones": 21,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit",
+          "idle",
+          "obsedia_idle",
+          "rest",
+          "run",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_skoth_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_skoth_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_skoth_walk_8d.png",
+          "cols": 8,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_skoth_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        }
+      },
+      "notes": "Human proportions with failing balance: cervical kink left, dropped right shoulder with elongated dragging arm, spasmed left arm, torn slate coat showing bruised ribs."
+    },
+    {
+      "id": "husk_glowbub",
+      "name": "Glowbub",
+      "batch": "batch1",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Folded tripod carapace + articulated neck stalk + non-glowing matte sensory light-dish",
+      "subtitle": "Folded tripod carapace + articulated neck stalk + non-glowing matte sensory light-dish",
+      "provisional": false,
+      "cell_w": 96,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_glowbub.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_glowbub.glb",
+      "glb_verified": {
+        "bytes": 442408,
+        "triangles": 748,
+        "bones": 16,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_glowbub_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_glowbub_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_glowbub_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_glowbub_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/husks/husk_glowbub_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        }
+      },
+      "notes": "Obsessive fixation Husk. Holds sensory dish locked toward external light even while body creeps sideways; light-failure special sweeps dark air before relocating.",
+      "export_status": "verified"
+    },
+    {
+      "id": "husk_jawie",
+      "name": "Jawie",
+      "batch": "batch3",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Forward-loaded muscular hump, split crushing mandible & hypertrophied ram arm",
+      "subtitle": "Forward-loaded muscular hump, split crushing mandible & hypertrophied ram arm",
+      "provisional": false,
+      "cell_w": 96,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_jawie.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_jawie.glb",
+      "glb_verified": {
+        "bytes": 783492,
+        "triangles": 1352,
+        "bones": 23,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "attack_secondary",
+          "attack_tertiary",
+          "feed",
+          "hit_back",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "obsedia_idle",
+          "rest",
+          "run",
+          "stagger",
+          "wake",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_jawie_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_jawie_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_jawie_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_jawie_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "attack_secondary": {
+          "file": "assets/enemies/spritesheets/husks/husk_jawie_attack_secondary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "attack_tertiary": {
+          "file": "assets/enemies/spritesheets/husks/husk_jawie_attack_tertiary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        }
+      },
+      "notes": "Aggressive rejection Husk (expanded Batch 3 animation suite: Barrier Ram, Jaw Strike, Repeated Double-Impact, Barrier Frustration idle, Notice, Hit Front/Back, Stagger, Wake).",
+      "export_status": "verified"
+    },
+    {
+      "id": "husk_white",
+      "name": "White",
+      "batch": "batch1",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Crouched vibration-sensing leaper with cold ashen skin, shock-white hair, and calcified blade-fingers",
+      "subtitle": "Crouched vibration-sensing leaper with cold ashen skin, shock-white hair, and calcified blade-fingers",
+      "provisional": false,
+      "cell_w": 112,
+      "cell_h": 112,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_white.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_white.glb",
+      "glb_verified": {
+        "bytes": 655284,
+        "triangles": 1036,
+        "bones": 23,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "attack_secondary",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "investigate",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_white_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_white_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 112,
+          "cell_h": 112
+        },
+        "run": {
+          "file": "assets/enemies/spritesheets/husks/husk_white_run_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 112,
+          "cell_h": 112
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_white_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 112,
+          "cell_h": 112
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/husks/husk_white_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 112,
+          "cell_h": 112
+        }
+      },
+      "notes": "Sensory overload Husk. Clearly distinct from Ghuuls (ashen-slate skin, white hair only). Calcified ivory blade-fingers press to ground to sense vibrations and launch bounding pounces.",
+      "export_status": "verified"
+    },
+    {
+      "id": "husk_oldbones",
+      "name": "Oldbones",
+      "batch": "batch1",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Massive reinforced domed cranium + extruded articulated hardened ivory spinal lance",
+      "subtitle": "Massive reinforced domed cranium + extruded articulated hardened ivory spinal lance",
+      "provisional": false,
+      "cell_w": 96,
+      "cell_h": 128,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_oldbones.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_oldbones.glb",
+      "glb_verified": {
+        "bytes": 621224,
+        "triangles": 980,
+        "bones": 22,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "attack_secondary",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_oldbones_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_oldbones_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 128
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_oldbones_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 128
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_oldbones_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 128
+        },
+        "attack_secondary": {
+          "file": "assets/enemies/spritesheets/husks/husk_oldbones_attack_secondary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 128
+        }
+      },
+      "notes": "Structural rejection Husk originating from elderly. Heavy armored head dominates silhouette; articulated exposed bone spine whips forward in spinal strikes.",
+      "export_status": "verified"
+    },
+    {
+      "id": "husk_disabled_blind",
+      "name": "Disabled - Blind",
+      "batch": "batch2",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Eyeless scarred faceplate + flaring cartilaginous auditory acoustic dishes",
+      "subtitle": "Eyeless scarred faceplate + flaring cartilaginous auditory acoustic dishes",
+      "provisional": false,
+      "cell_w": 96,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_disabled_blind.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_disabled_blind.glb",
+      "glb_verified": {
+        "bytes": 508204,
+        "triangles": 824,
+        "bones": 18,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "investigate",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_disabled_blind_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_blind_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_blind_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_blind_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_blind_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        }
+      },
+      "notes": "Compensatory rejection (Blind). Large dual acoustic flange crests replace eyes; cautious pause-and-listen gait with abrupt directional sound snaps.",
+      "export_status": "verified"
+    },
+    {
+      "id": "husk_disabled_deaf",
+      "name": "Disabled - Deaf",
+      "batch": "batch2",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Tall crane-necked high-vantage perched body + multifaceted optical cluster dome",
+      "subtitle": "Tall crane-necked high-vantage perched body + multifaceted optical cluster dome",
+      "provisional": false,
+      "cell_w": 96,
+      "cell_h": 112,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_disabled_deaf.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_disabled_deaf.glb",
+      "glb_verified": {
+        "bytes": 472360,
+        "triangles": 520,
+        "bones": 17,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "investigate",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_disabled_deaf_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_deaf_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_deaf_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_deaf_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_deaf_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        }
+      },
+      "notes": "Compensatory rejection (Deaf). Tall stilted frame with scanning multi-lens optical head crest (not giant human eyes); tracks distant targets independently of torso.",
+      "export_status": "verified"
+    },
+    {
+      "id": "husk_disabled_crippled",
+      "name": "Disabled - Crippled",
+      "batch": "batch2",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Twisted low horizontal torso supported by five asymmetric mutated runner-limbs",
+      "subtitle": "Twisted low horizontal torso supported by five asymmetric mutated runner-limbs",
+      "provisional": false,
+      "cell_w": 112,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_disabled_crippled.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_disabled_crippled.glb",
+      "glb_verified": {
+        "bytes": 340788,
+        "triangles": 656,
+        "bones": 13,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_disabled_crippled_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_crippled_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 112,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_crippled_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 112,
+          "cell_h": 96
+        },
+        "run": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_crippled_run_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 112,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_disabled_crippled_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 112,
+          "cell_h": 96
+        }
+      },
+      "notes": "Compensatory rejection (Crippled). Five mismatched multi-jointed support limbs with calcified runner spurs; folds compactly and explodes into low-to-ground sprints.",
+      "export_status": "verified"
+    },
+    {
+      "id": "husk_noire",
+      "name": "Noire",
+      "batch": "batch2",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Razor-low obsidian folded ambush predator with reverse-jointed scissor limbs",
+      "subtitle": "Razor-low obsidian folded ambush predator with reverse-jointed scissor limbs",
+      "provisional": false,
+      "cell_w": 96,
+      "cell_h": 80,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_noire.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_noire.glb",
+      "glb_verified": {
+        "bytes": 291156,
+        "triangles": 564,
+        "bones": 12,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "rest",
+          "run",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_noire_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_noire_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 80
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_noire_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 80
+        },
+        "run": {
+          "file": "assets/enemies/spritesheets/husks/husk_noire_run_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 80
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_noire_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 80
+        }
+      },
+      "notes": "Temporal rejection nocturnal ambush hunter. Absolute stillness in folded posture followed by explosive horizontal extension; includes 3-specimen synchronized pack demo.",
+      "export_status": "verified",
+      "pack_demo_blend": "assets/enemies/blender_source/husks/husk_noire_pack_demo.blend"
+    },
+    {
+      "id": "husk_bloater",
+      "name": "Bloater",
+      "batch": "batch3",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Split-chest muscular vocal chamber framed by splayed ribs & distended throat",
+      "subtitle": "Split-chest muscular vocal chamber framed by splayed ribs & distended throat",
+      "provisional": false,
+      "cell_w": 96,
+      "cell_h": 112,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_bloater.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_bloater.glb",
+      "glb_verified": {
+        "bytes": 659804,
+        "triangles": 1384,
+        "bones": 23,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit_back",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_bloater_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_bloater_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_bloater_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_bloater_attack_primary_8d.png",
+          "cols": 8,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/husks/husk_bloater_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        }
+      },
+      "notes": "Vocal rejection Husk. Dense striated oral & throat muscle chamber (no poison/exploding sacs/glow). Multi-stage Full Scream animation attracts nearby Husks.",
+      "export_status": "verified"
+    },
+    {
+      "id": "husk_aquatic",
+      "name": "Aquatic",
+      "batch": "batch2",
+      "category": "husks",
+      "classification": "husk_non_human",
+      "body_plan": "Heavy low-slung seabed bottom-walker with weighted anchor-limbs & shovel jaw",
+      "subtitle": "Heavy low-slung seabed bottom-walker with weighted anchor-limbs & shovel jaw",
+      "provisional": false,
+      "cell_w": 96,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/husks/husk_aquatic.blend",
+      "glb": "assets/enemies/models_glb/husks/husk_aquatic.glb",
+      "glb_verified": {
+        "bytes": 368884,
+        "triangles": 862,
+        "bones": 13,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "feed",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/husk_aquatic_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/husks/husk_aquatic_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/husks/husk_aquatic_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/husks/husk_aquatic_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        },
+        "feed": {
+          "file": "assets/enemies/spritesheets/husks/husk_aquatic_feed_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 96
+        }
+      },
+      "notes": "Environmental rejection underwater walker (not a fish-person or mermaid). Weighted anchor limbs grip underwater surfaces for slow persistent strides and close-range fish bites.",
+      "export_status": "verified"
+    },
+    {
+      "id": "infected_the_think",
+      "name": "They Think",
+      "batch": "batch4",
+      "category": "infected",
+      "classification": "infected_human",
+      "body_plan": "Human-looking survivor in dark weathered field trench coat",
+      "subtitle": "Human-looking survivor in dark weathered field trench coat",
+      "provisional": false,
+      "cell_w": 64,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/infected/infected_the_think.blend",
+      "glb": "assets/enemies/models_glb/infected/infected_the_think.glb",
+      "glb_verified": {
+        "bytes": 636596,
+        "triangles": 744,
+        "bones": 21,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "attack_secondary",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "idle_variant_02",
+          "investigate",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/infected_the_think_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_think_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_think_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_think_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_think_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        }
+      },
+      "notes": "Strategic infiltration Infected. Recognisably human; calculating idle scans, tactical feint-and-grab, infiltration door-assessment special.",
+      "export_status": "verified"
+    },
+    {
+      "id": "infected_the_talk",
+      "name": "They Talk",
+      "batch": "batch4",
+      "category": "infected",
+      "classification": "infected_human",
+      "body_plan": "Human-looking survivor in worn olive parka (eyeshine + neck bite scar)",
+      "subtitle": "Human-looking survivor in worn olive parka (eyeshine + neck bite scar)",
+      "provisional": false,
+      "cell_w": 64,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/infected/infected_the_talk.blend",
+      "glb": "assets/enemies/models_glb/infected/infected_the_talk.glb",
+      "glb_verified": {
+        "bytes": 726268,
+        "triangles": 780,
+        "bones": 21,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "attack_secondary",
+          "feed",
+          "hit_back",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "idle_variant_02",
+          "notice",
+          "obsedia_idle",
+          "rest",
+          "run",
+          "special",
+          "talk",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/infected_the_talk_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_talk_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_talk_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "talk": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_talk_talk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_talk_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        }
+      },
+      "notes": "Social imitation Infected (expanded Batch 4 animation suite: Waiting, Conversation, False Friendliness, Talk, Sudden Bite, Enjoyment, Social Deception).",
+      "export_status": "verified"
+    },
+    {
+      "id": "infected_the_trick",
+      "name": "They Trick",
+      "batch": "batch4",
+      "category": "infected",
+      "classification": "infected_human",
+      "body_plan": "Skinwalker-proportioned human in faded rust cardigan (long neck, uneven shoulders)",
+      "subtitle": "Skinwalker-proportioned human in faded rust cardigan (long neck, uneven shoulders)",
+      "provisional": false,
+      "cell_w": 64,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/infected/infected_the_trick.blend",
+      "glb": "assets/enemies/models_glb/infected/infected_the_trick.glb",
+      "glb_verified": {
+        "bytes": 511704,
+        "triangles": 808,
+        "bones": 21,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/infected_the_trick_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_trick_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_trick_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_trick_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_trick_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        }
+      },
+      "notes": "Voice imitation Infected. Human silhouette with subtly wrong neck/shoulder proportions and 3 distinct voice-imitating mouth/head posture states.",
+      "export_status": "verified"
+    },
+    {
+      "id": "infected_the_build",
+      "name": "They Build",
+      "batch": "batch4",
+      "category": "infected",
+      "classification": "infected_human",
+      "body_plan": "Human-looking survivor in utility work vest with dexterous hands & held timber scrap",
+      "subtitle": "Human-looking survivor in utility work vest with dexterous hands & held timber scrap",
+      "provisional": true,
+      "cell_w": 64,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/infected/infected_the_build.blend",
+      "glb": "assets/enemies/models_glb/infected/infected_the_build.glb",
+      "glb_verified": {
+        "bytes": 568964,
+        "triangles": 744,
+        "bones": 22,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "build_01",
+          "build_02",
+          "build_03",
+          "feed",
+          "hit_front",
+          "idle",
+          "notice",
+          "rest",
+          "run",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/infected_the_build_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_build_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_build_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "build_01": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_build_build_01_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "build_03": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_build_build_03_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        }
+      },
+      "notes": "PROVISIONAL human-looking interpretation (incomplete bible entry). Physically manipulates and arranges a simple wood/wire snare with real hand movement; no supernatural powers.",
+      "export_status": "verified"
+    },
+    {
+      "id": "infected_the_see",
+      "name": "They See",
+      "batch": "batch4",
+      "category": "infected",
+      "classification": "infected_human",
+      "body_plan": "Human-looking survivor in slate-teal high-collar coat with independent eye tracking",
+      "subtitle": "Human-looking survivor in slate-teal high-collar coat with independent eye tracking",
+      "provisional": true,
+      "cell_w": 64,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/infected/infected_the_see.blend",
+      "glb": "assets/enemies/models_glb/infected/infected_the_see.glb",
+      "glb_verified": {
+        "bytes": 555516,
+        "triangles": 780,
+        "bones": 23,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/infected_the_see_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_see_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_see_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_see_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/infected/infected_the_see_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        }
+      },
+      "notes": "PROVISIONAL human-looking interpretation (incomplete bible entry). Sustained observation and independent eye-tracking before head/torso turn; no supernatural eye beams.",
+      "export_status": "verified"
+    },
+    {
+      "id": "infected_glitch",
+      "name": "Glitch",
+      "batch": "batch4",
+      "category": "infected",
+      "classification": "infected_human",
+      "body_plan": "Human-looking survivor in dark charcoal hoodie & jeans (tense joint offset)",
+      "subtitle": "Human-looking survivor in dark charcoal hoodie & jeans (tense joint offset)",
+      "provisional": false,
+      "cell_w": 64,
+      "cell_h": 96,
+      "fps": 30,
+      "root_orientation": "Blender -Y forward / +Z up -> glTF +Z forward / +Y up",
+      "model_scale_px_per_proj_m": 55.0,
+      "blend_source": "assets/enemies/blender_source/infected/infected_glitch.blend",
+      "glb": "assets/enemies/models_glb/infected/infected_glitch.glb",
+      "glb_verified": {
+        "bytes": 520556,
+        "triangles": 732,
+        "bones": 21,
+        "materials": 1,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "attack_secondary",
+          "feed",
+          "hit_front",
+          "idle",
+          "idle_variant_01",
+          "idle_variant_02",
+          "notice",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/infected_glitch_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/infected/infected_glitch_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/infected/infected_glitch_walk_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "attack_primary": {
+          "file": "assets/enemies/spritesheets/infected/infected_glitch_attack_primary_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/infected/infected_glitch_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 64,
+          "cell_h": 96
+        }
+      },
+      "notes": "Dimensional instability Infected. Coherent human mesh/rig (not a hologram/neon) using stepped CONSTANT discontinuities, micro-twitches, displacement strikes, and barrier-crossing sequence.",
+      "export_status": "verified"
+    },
+    {
+      "id": "ghuul_specimen_b",
+      "name": "Ghuul Specimen B",
+      "category": "ghuuls",
+      "subtitle": "Open-Back Threadbound (+ Rain of Obsedia Brown Hair)",
+      "provisional": true,
+      "cell_w": 96,
+      "cell_h": 112,
+      "blend_source": "assets/enemies/blender_source/ghuuls/ghuul_specimen_b.blend",
+      "glb": "assets/enemies/models_glb/ghuuls/ghuul_specimen_b.glb",
+      "glb_verified": {
+        "bytes": 715260,
+        "triangles": 1772,
+        "bones": 27,
+        "materials": 2,
+        "images": 1,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit",
+          "idle",
+          "obsedia_idle",
+          "obsedia_rest",
+          "obsedia_walk",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas": "assets/enemies/textures/ghuul_specimen_b_atlas.png",
+      "spritesheets": {
+        "idle": {
+          "file": "assets/enemies/spritesheets/ghuuls/ghuul_specimen_b_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "walk": {
+          "file": "assets/enemies/spritesheets/ghuuls/ghuul_specimen_b_walk_8d.png",
+          "cols": 8,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "special": {
+          "file": "assets/enemies/spritesheets/ghuuls/ghuul_specimen_b_special_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        },
+        "obsedia_idle": {
+          "file": "assets/enemies/spritesheets/ghuuls/ghuul_specimen_b_obsedia_idle_8d.png",
+          "cols": 6,
+          "rows": 8,
+          "cell_w": 96,
+          "cell_h": 112
+        }
+      },
+      "notes": "Visual exploration specimen (not formal biological subtype). Pure-white alabaster skin with cool-grey shadow clusters, white hair (swaps to brown in Rain of Obsedia), flickering brown/black eyes, cracked-open splayed rib-flaps held by 8 physical tissue threads.",
+      "glb_obsedia": "assets/enemies/models_glb/ghuuls/ghuul_specimen_b_obsedia.glb",
+      "glb_obsedia_verified": {
+        "bytes": 718188,
+        "triangles": 1772,
+        "bones": 27,
+        "materials": 2,
+        "images": 2,
+        "clips": [
+          "attack_primary",
+          "attack_recovery",
+          "feed",
+          "hit",
+          "idle",
+          "obsedia_idle",
+          "obsedia_rest",
+          "obsedia_walk",
+          "rest",
+          "run",
+          "special",
+          "walk"
+        ]
+      },
+      "texture_atlas_obsedia": "assets/enemies/textures/ghuul_specimen_b_obsedia_atlas.png"
+    }
+  ]
+}
