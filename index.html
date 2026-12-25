@@ -1,67 +1,48 @@
-Beyond the Veil — HD-2D Survival Prototype
-✦
-BEYOND THE VEILFIELD RECORD 01
-VITALITY
-100
-STAMINA
-100
-OXYGEN
-100
-OVERCAST18:42
-CURRENT OBJECTIVE
-Gather the lost lights
-Find 3 luminous fragments scattered around the clearing.
-0 / 3
-FIELD MAP • NORTH
-EExplore the clearing
-1✧Pulse
-2❋Berry2
-3◈Shard0
-4⌁Lantern
-WASD MoveF PulseSPACE RollE Interact
-A SMALL WORLD / A STRANGE SIGNAL
-BEYOND
-THE VEIL
-A quiet clearing. A broken relay. Three lights that should not be here.
-ENTER THE CLEARING ↗
-HD-2D SURVIVAL PROTOTYPETHREE.JS r187
-HEADPHONES RECOMMENDED · AUDIO STARTS ON ENTRY
-×
-FIELD KIT / 01
-Inventory
-Supplies recovered from the clearing.
-✧Resonance pulseBound ability · unlimited
-❋Wild berries2 available
-◈Luminous fragments0 recovered
-⌁Field lanternLight radius · toggle with 4
-The fragments hum softly when you stand near the relay.
-×
-SYSTEM / ACCESSIBILITY
-Settings
-DISPLAY
-Pixel scale 3×
-Frame cap 60 FPS3060120
-Text size 100%
-CRT scanlines
-Bloom & pixel glow
-Tilt-shift
-High contrast
-AUDIO & FEEDBACK
-Master volume 70%
-Music 35%
-Ambient 65%
-Effects 75%
-Screen shake 55%
-Vignette
-Autosave
-FULLSCREENRESUME ↗
-SIGNAL PAUSED
-Take a breath.
-The clearing will wait.
-RETURN ↗SETTINGS
-SIGNAL RESTORED
-The lights remember.
-You brought the fragments home. This is only the first signal.
-PLAY AGAIN ↗
-E↗✧
-THREE.JS r187 · PROCEDURAL WORLD
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a1c"><title>Beyond the Veil — Three.js r187</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="game-root">
+<canvas id="game"></canvas><div id="post-vignette"></div><div id="scanlines"></div>
+<div id="hud" class="hidden">
+ <div class="hud-top-left panel">
+  <div class="brand-row"><span class="brand-mark">✦</span><div><b>BEYOND THE VEIL</b><small>FIELD RECORD 01</small></div></div>
+  <div class="stat-line"><span>VITALITY</span><div class="bar"><i id="health-fill" class="health"></i></div><strong id="health-text">100</strong></div>
+  <div class="stat-line"><span>STAMINA</span><div class="bar"><i id="stamina-fill" class="stamina"></i></div><strong id="stamina-text">100</strong></div>
+  <div class="stat-line"><span>OXYGEN</span><div class="bar"><i id="oxygen-fill" class="oxygen"></i></div><strong id="oxygen-text">100</strong></div>
+  <div class="small-readout"><span id="weather-readout">OVERCAST</span><span id="clock-readout">18:42</span></div>
+ </div>
+ <div class="hud-top-right">
+  <div class="panel objective-panel"><div class="eyebrow">CURRENT OBJECTIVE</div><div id="objective-title">Gather the lost lights</div><div id="objective-copy">Find 3 luminous fragments scattered around the clearing.</div><div class="objective-progress"><span id="objective-count">0 / 3</span><div class="progress-track"><i id="objective-fill"></i></div></div></div>
+  <div class="panel map-panel"><canvas id="minimap" width="144" height="144"></canvas><div class="map-caption">FIELD MAP <span>•</span> NORTH</div></div>
+ </div>
+ <div class="bottom-left panel hint-panel"><span class="keycap">E</span><span id="context-hint">Explore the clearing</span></div>
+ <div class="bottom-center hotbar" id="hotbar">
+  <div class="slot selected" data-slot="1"><span class="slot-key">1</span><span class="slot-icon">✧</span><small>Pulse</small></div>
+  <div class="slot" data-slot="2"><span class="slot-key">2</span><span class="slot-icon">❋</span><small>Berry</small><em id="berry-count">2</em></div>
+  <div class="slot" data-slot="3"><span class="slot-key">3</span><span class="slot-icon">◈</span><small>Shard</small><em id="shard-count">0</em></div>
+  <div class="slot" data-slot="4"><span class="slot-key">4</span><span class="slot-icon">⌁</span><small>Lantern</small></div>
+ </div>
+ <div class="bottom-right quick-controls"><span><kbd>WASD</kbd> Move</span><span><kbd>F</kbd> Pulse</span><span><kbd>SPACE</kbd> Roll</span><span><kbd>E</kbd> Interact</span></div>
+ <div id="toast" class="toast"></div><div id="damage-layer"></div>
+</div>
+<div id="start-screen" class="screen-overlay">
+ <div class="title-card"><div class="title-kicker">A SMALL WORLD / A STRANGE SIGNAL</div><h1>BEYOND<br><i>THE VEIL</i></h1><div class="title-rule"></div><p>A quiet clearing. A broken relay. Three lights that should not be here.</p><button id="start-button" class="primary-button">ENTER THE CLEARING <span>↗</span></button><div class="title-foot"><span>HD-2D SURVIVAL PROTOTYPE</span><span>THREE.JS r187</span></div></div>
+ <div class="start-note">HEADPHONES RECOMMENDED · AUDIO STARTS ON ENTRY</div>
+</div>
+<div id="inventory-screen" class="modal hidden"><div class="modal-card inventory-card"><button class="close-button" data-close="inventory">×</button><div class="eyebrow">FIELD KIT / 01</div><h2>Inventory</h2><p class="muted">Supplies recovered from the clearing.</p><div class="inventory-grid"><div class="inventory-item"><span>✧</span><b>Resonance pulse</b><small>Bound ability · unlimited</small></div><div class="inventory-item"><span>❋</span><b>Wild berries</b><small id="inv-berries">2 available</small></div><div class="inventory-item"><span>◈</span><b>Luminous fragments</b><small id="inv-shards">0 recovered</small></div><div class="inventory-item"><span>⌁</span><b>Field lantern</b><small>Light radius · toggle with 4</small></div></div><div class="inventory-note">The fragments hum softly when you stand near the relay.</div></div></div>
+<div id="settings-screen" class="modal hidden"><div class="modal-card settings-card"><button class="close-button" data-close="settings">×</button><div class="eyebrow">SYSTEM / ACCESSIBILITY</div><h2>Settings</h2><div class="settings-columns">
+<section><h3>DISPLAY</h3><label>Pixel scale <output id="pixel-output">3×</output><input id="pixel-scale" type="range" min="2" max="5" value="3"></label><label>Frame cap <output id="fps-output">60 FPS</output><select id="fps-cap"><option>30</option><option selected>60</option><option>120</option></select></label><label>Text size <output id="text-output">100%</output><input id="text-size" type="range" min="90" max="130" step="5" value="100"></label><div class="toggle-row"><span>CRT scanlines</span><input id="crt-toggle" type="checkbox" checked></div><div class="toggle-row"><span>Bloom & pixel glow</span><input id="bloom-toggle" type="checkbox" checked></div><div class="toggle-row"><span>Tilt-shift</span><input id="tilt-toggle" type="checkbox"></div><div class="toggle-row"><span>High contrast</span><input id="contrast-toggle" type="checkbox"></div></section>
+<section><h3>AUDIO & FEEDBACK</h3><label>Master volume <output id="master-output">70%</output><input id="master-volume" type="range" min="0" max="100" value="70"></label><label>Music <output id="music-output">35%</output><input id="music-volume" type="range" min="0" max="100" value="35"></label><label>Ambient <output id="ambient-output">65%</output><input id="ambient-volume" type="range" min="0" max="100" value="65"></label><label>Effects <output id="sfx-output">75%</output><input id="sfx-volume" type="range" min="0" max="100" value="75"></label><label>Screen shake <output id="shake-output">55%</output><input id="shake-intensity" type="range" min="0" max="100" value="55"></label><div class="toggle-row"><span>Vignette</span><input id="vignette-toggle" type="checkbox" checked></div><div class="toggle-row"><span>Autosave</span><input id="autosave-toggle" type="checkbox" checked></div></section>
+</div><div class="settings-footer"><button id="fullscreen-button" class="secondary-button">FULLSCREEN</button><button id="settings-resume" class="primary-button">RESUME <span>↗</span></button></div></div></div>
+<div id="pause-screen" class="screen-overlay hidden"><div class="pause-card"><div class="eyebrow">SIGNAL PAUSED</div><h2>Take a breath.</h2><p>The clearing will wait.</p><button id="resume-button" class="primary-button">RETURN <span>↗</span></button><button id="pause-settings" class="text-button">SETTINGS</button></div></div>
+<div id="end-screen" class="screen-overlay hidden"><div class="pause-card"><div class="eyebrow">SIGNAL RESTORED</div><h2>The lights remember.</h2><p>You brought the fragments home. This is only the first signal.</p><button id="restart-button" class="primary-button">PLAY AGAIN <span>↗</span></button></div></div>
+<div id="mobile-controls" class="hidden"><div id="joystick"><div id="joystick-knob"></div></div><div class="mobile-actions"><button id="mobile-interact">E</button><button id="mobile-roll">↗</button><button id="mobile-pulse">✧</button></div></div>
+<div id="engine-badge">THREE.JS r187 <span>·</span> PROCEDURAL WORLD</div>
+</div>
+<script type="module" src="/main.js"></script>
+</body></html>
