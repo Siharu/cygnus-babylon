@@ -262,6 +262,7 @@ export function createHud(callbacks) {
               <button class="chip" data-jump="station">Station 01</button>
               <button class="chip" data-jump="relay_interior">Relay Room</button>
               <button class="chip" data-jump="depot_interior">Depot</button>
+              <button class="chip" data-jump="cottage_interior">Cottage</button>
               <button class="chip" data-jump="silvan">Silvan</button>
               <button class="chip" data-jump="city">City ("???")</button>
             </div>

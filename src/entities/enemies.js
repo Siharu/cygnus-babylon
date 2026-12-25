@@ -355,12 +355,12 @@ export function createEnemyManager(app) {
     return 0;
   }
 
-  function update(dt, player, cameraAlpha, zone, appCtx, sound, onSighting, onAlert) {
+  function update(dt, player, cameraBasis, zone, appCtx, sound, onSighting, onAlert) {
     const ps = player.state;
 
     // Scripted Ghuul Sighting
     if (ghuul) {
-      ghuul.sprite.setFacingVector(-1, 0, cameraAlpha);
+      ghuul.sprite.setFacingWithBasis(-1, 0, cameraBasis);
       ghuul.sprite.update(dt);
       const dTrig = Math.hypot(ps.x - ghuul.cfg.triggerX, ps.z - ghuul.cfg.triggerZ);
       const dSelf = Math.hypot(ps.x - ghuul.cfg.x, ps.z - ghuul.cfg.z);
@@ -531,7 +531,7 @@ export function createEnemyManager(app) {
       if (mode === 'glb' && e.glb) {
         e.glb.root.rotation.y = Math.atan2(e.faceX, e.faceZ);
       } else {
-        e.sprite.setFacingVector(e.faceX, e.faceZ, cameraAlpha);
+        e.sprite.setFacingWithBasis(e.faceX, e.faceZ, cameraBasis);
         e.sprite.update(dt);
       }
     }

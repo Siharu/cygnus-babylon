@@ -21,6 +21,7 @@ export async function loadNormalizedGLB(scene, url, opts = {}) {
   result.meshes.forEach((m) => {
     if (!m.parent) m.parent = inner;
     m.isPickable = false;
+    m.renderingGroupId = opts.renderingGroupId ?? 2;
     if (m.getTotalVertices() > 0) {
       m.receiveShadows = opts.receiveShadows !== false;
       if (shadowGen) shadowGen.addShadowCaster(m, false);

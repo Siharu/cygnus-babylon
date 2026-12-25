@@ -221,12 +221,10 @@ export function createPlayer(app) {
       flashlight.direction.set(state.faceX, -0.16, state.faceZ).normalize();
     }
 
-    // Convert raw WASD screen input relative to camera alpha
-    const camYaw = -(cameraAlpha + Math.PI / 2);
-    const cos = Math.cos(camYaw);
-    const sin = Math.sin(camYaw);
-    const moveX = input.x * cos - input.y * sin;
-    const moveZ = input.x * sin + input.y * cos;
+    // Convert raw WASD screen input using active camera screen-plane basis
+    const basis = ctx.cameraBasis;
+    const moveX = input.x * basis.rightX + input.y * basis.fwdX;
+    const moveZ = input.x * basis.rightZ + input.y * basis.fwdZ;
     const mag = Math.hypot(moveX, moveZ);
     const nx = mag > 0.05 ? moveX / Math.max(1, mag) : 0;
     const nz = mag > 0.05 ? moveZ / Math.max(1, mag) : 0;
@@ -268,7 +266,7 @@ export function createPlayer(app) {
     } else {
       state.moving = mag > 0.05;
       state.sprinting = state.moving && input.sprint && !state.crouching && state.stamina > 3;
-      const speed = state.crouching ? 2.6 : state.sprinting ? 7.8 : 4.8;
+      const speed = state.crouching ? 2.8 : state.sprinting ? 8.6 : 5.4;
       vx = nx * speed;
       vz = nz * speed;
 
@@ -312,7 +310,7 @@ export function createPlayer(app) {
     state.z = resolved.z;
     root.position.set(state.x, 0, state.z);
 
-    sprite.setFacingVector(state.faceX, state.faceZ, cameraAlpha);
+    sprite.setFacingWithBasis(state.faceX, state.faceZ, basis);
     sprite.update(dt);
   }
 

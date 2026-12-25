@@ -8,6 +8,7 @@ import {
   Material,
   DynamicTexture,
   TransformNode,
+  VertexBuffer,
 } from '@babylonjs/core';
 
 let cachedShadowTex = null;
@@ -28,8 +29,27 @@ function getContactShadowTexture(scene) {
   return dt;
 }
 
+let cachedGlowTex = null;
+export function getSoftGlowTexture(scene) {
+  if (cachedGlowTex) return cachedGlowTex;
+  const dt = new DynamicTexture('softGlowTex', { width: 64, height: 64 }, scene, false);
+  const ctx = dt.getContext();
+  ctx.clearRect(0, 0, 64, 64);
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.35, 'rgba(255,255,255,0.42)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  dt.update();
+  dt.hasAlpha = true;
+  cachedGlowTex = dt;
+  return dt;
+}
+
 export function createPixelTexture(scene, url, opts = {}) {
-  const tex = new Texture(url, scene, true, true, Texture.NEAREST_SAMPLINGMODE);
+  const sampling = opts.smooth ? Texture.BILINEAR_SAMPLINGMODE : Texture.NEAREST_SAMPLINGMODE;
+  const tex = new Texture(url, scene, true, true, sampling);
   tex.hasAlpha = true;
   tex.wrapU = opts.wrap ? Texture.WRAP_ADDRESSMODE : Texture.CLAMP_ADDRESSMODE;
   tex.wrapV = opts.wrap ? Texture.WRAP_ADDRESSMODE : Texture.CLAMP_ADDRESSMODE;
@@ -37,77 +57,115 @@ export function createPixelTexture(scene, url, opts = {}) {
   return tex;
 }
 
-/**
- * Ground-pivoted upright billboard sprite with pixel-crisp alpha-tested shading.
- */
-export function createPixelBillboard(scene, url, opts = {}) {
-  const width = opts.width ?? 2;
-  const height = opts.height ?? 2;
-  const billboard = opts.billboard !== false;
-  const castProxy = Boolean(opts.shadowGen && opts.shadowProxy);
+function flipPlaneUVs(plane) {
+  const uvs = plane.getVerticesData(VertexBuffer.UVKind);
+  if (!uvs) return;
+  const next = new Float32Array(uvs.length);
+  for (let i = 0; i < uvs.length; i += 2) {
+    next[i] = 1 - uvs[i];
+    next[i + 1] = uvs[i + 1];
+  }
+  plane.setVerticesData(VertexBuffer.UVKind, next);
+}
 
-  const root = new TransformNode(opts.name || 'spriteNode', scene);
+/**
+ * Screen-aligned pixel-crisp isometric sprite with exact (ax, ay) anchor, layer ordering, and optional flip.
+ * Matches Three.js Sprite rendering used across Cygnus buildings, POIs, and cutaway interiors.
+ * ax: 0..1 from LEFT, ay: 0..1 from BOTTOM.
+ */
+export function createIsoSprite(scene, url, opts = {}) {
+  const width = opts.width ?? 4;
+  const height = opts.height ?? 4;
+  const flip = Boolean(opts.flip);
+  const rawAx = opts.ax ?? 0.5;
+  const ax = flip ? 1 - rawAx : rawAx;
+  const ay = opts.ay ?? 0.0;
+  const layer = opts.layer || 'prop'; // 'floor' | 'decal' | 'wall' | 'wallart' | 'prop' | 'building'
+
+  const root = new TransformNode(opts.name || 'isoSpr', scene);
   if (opts.parent) root.parent = opts.parent;
   if (opts.position) root.position.copyFrom(opts.position);
 
   const plane = MeshBuilder.CreatePlane(
-    (opts.name || 'sprite') + '_quad',
+    (opts.name || 'isoSpr') + '_q',
     { width, height, sideOrientation: Mesh.DOUBLESIDE },
     scene,
   );
-  // Shift pivot to bottom edge (y = 0)
-  plane.bakeTransformIntoVertices(Matrix.Translation(0, height * 0.5, 0));
-  if (billboard) {
-    plane.billboardMode = Mesh.BILLBOARDMODE_Y;
-  }
+  // Shift geometry so local anchor (ax, ay) sits at (0, 0, 0)
+  plane.bakeTransformIntoVertices(Matrix.Translation((0.5 - ax) * width, (0.5 - ay) * height, 0));
+  if (flip) flipPlaneUVs(plane);
+  plane.billboardMode = opts.billboard === false ? Mesh.BILLBOARDMODE_NONE : (opts.billboardMode ?? Mesh.BILLBOARDMODE_ALL);
   plane.parent = root;
   plane.isPickable = false;
 
-  const tex = createPixelTexture(scene, url);
-  const mat = new StandardMaterial((opts.name || 'sprite') + '_mat', scene);
+  const tex = createPixelTexture(scene, url, { smooth: opts.smooth });
+  const mat = new StandardMaterial((opts.name || 'isoSpr') + '_m', scene);
   mat.diffuseTexture = tex;
   mat.opacityTexture = tex;
   mat.useAlphaFromDiffuseTexture = true;
   mat.transparencyMode = Material.MATERIAL_ALPHATEST;
-  mat.alphaCutOff = opts.alphaCutOff ?? 0.42;
+  mat.alphaCutOff = opts.alphaCutOff ?? 0.38;
   mat.backFaceCulling = false;
   mat.specularColor = Color3.Black();
-  mat.ambientColor = new Color3(0.62, 0.62, 0.62);
+  mat.ambientColor = new Color3(0.68, 0.68, 0.68);
   mat.emissiveColor = opts.emissive || new Color3(0.18, 0.17, 0.19);
-  if (opts.diffuseTint) mat.diffuseColor = opts.diffuseTint;
+  if (opts.tint) mat.diffuseColor = opts.tint;
   if (opts.unlit) {
     mat.disableLighting = true;
-    mat.emissiveColor = Color3.White();
+    mat.emissiveColor = opts.tint || Color3.White();
   }
   plane.material = mat;
 
+  // Render layer assignment matching Three.js interior & outdoor painter contract
+  if (layer === 'floor') {
+    plane.renderingGroupId = 0;
+    mat.disableDepthWrite = true;
+    plane.alphaIndex = opts.alphaIndex ?? -100;
+  } else if (layer === 'decal') {
+    plane.renderingGroupId = 0;
+    mat.disableDepthWrite = true;
+    plane.alphaIndex = opts.alphaIndex ?? -40;
+  } else if (layer === 'wall') {
+    plane.renderingGroupId = 1;
+    mat.disableDepthWrite = true;
+    // Sort back-to-front in Babylon space (larger x - z is nearer camera at (+d,+d,-d))
+    plane.alphaIndex = opts.alphaIndex ?? Math.round((root.position.x - root.position.z) * 10);
+  } else if (layer === 'wallart') {
+    plane.renderingGroupId = 1;
+    mat.disableDepthWrite = true;
+    plane.alphaIndex = opts.alphaIndex ?? 1000;
+  } else {
+    plane.renderingGroupId = 2;
+    plane.alphaIndex = opts.alphaIndex ?? 0;
+  }
+
   let contact = null;
-  if (opts.contactShadow !== false) {
+  if (opts.contactShadow && layer !== 'floor' && layer !== 'decal' && layer !== 'wall' && layer !== 'wallart') {
     contact = MeshBuilder.CreateGround(
-      (opts.name || 'sprite') + '_cshadow',
-      { width: width * (opts.shadowScale ?? 0.78), height: width * (opts.shadowScale ?? 0.56) },
+      (opts.name || 'isoSpr') + '_cs',
+      { width: width * (opts.shadowScale ?? 0.68), height: width * (opts.shadowScale ?? 0.42) },
       scene,
     );
     contact.position.y = 0.025;
     contact.parent = root;
     contact.isPickable = false;
-    const cm = new StandardMaterial((opts.name || 'sprite') + '_csmat', scene);
+    contact.renderingGroupId = 0;
+    const cm = new StandardMaterial((opts.name || 'isoSpr') + '_csm', scene);
     cm.diffuseTexture = getContactShadowTexture(scene);
     cm.useAlphaFromDiffuseTexture = true;
     cm.disableLighting = true;
-    cm.specularColor = Color3.Black();
-    cm.zOffset = -1;
+    cm.disableDepthWrite = true;
     contact.material = cm;
   }
 
   let proxy = null;
-  if (castProxy) {
+  if (opts.shadowGen && opts.shadowProxy && (layer === 'prop' || layer === 'building')) {
     proxy = MeshBuilder.CreateCylinder(
-      (opts.name || 'sprite') + '_shproxy',
-      { diameter: Math.max(0.45, width * 0.38), height: Math.max(0.8, height * 0.85), tessellation: 8 },
+      (opts.name || 'isoSpr') + '_sp',
+      { diameter: Math.max(0.5, width * 0.34), height: Math.max(1.0, height * 0.72), tessellation: 8 },
       scene,
     );
-    proxy.position.y = height * 0.42;
+    proxy.position.y = height * 0.36;
     proxy.parent = root;
     proxy.isPickable = false;
     proxy.visibility = 0.0005;
@@ -129,6 +187,118 @@ export function createPixelBillboard(scene, url, opts = {}) {
       root.dispose(false, true);
     },
   };
+}
+
+/**
+ * Ground-pivoted upright billboard sprite (convenience wrapper used for foliage, rocks, and props).
+ */
+export function createPixelBillboard(scene, url, opts = {}) {
+  if (opts.billboard === false) {
+    return createIsoSprite(scene, url, { ...opts, billboard: false, layer: opts.layer || 'prop' });
+  }
+  const width = opts.width ?? 2;
+  const height = opts.height ?? 2;
+  const root = new TransformNode(opts.name || 'spriteNode', scene);
+  if (opts.parent) root.parent = opts.parent;
+  if (opts.position) root.position.copyFrom(opts.position);
+
+  const plane = MeshBuilder.CreatePlane(
+    (opts.name || 'sprite') + '_quad',
+    { width, height, sideOrientation: Mesh.DOUBLESIDE },
+    scene,
+  );
+  plane.bakeTransformIntoVertices(Matrix.Translation(0, height * 0.5, 0));
+  plane.billboardMode = Mesh.BILLBOARDMODE_Y;
+  plane.parent = root;
+  plane.isPickable = false;
+  plane.renderingGroupId = opts.renderingGroupId ?? 2;
+
+  const tex = createPixelTexture(scene, url);
+  const mat = new StandardMaterial((opts.name || 'sprite') + '_mat', scene);
+  mat.diffuseTexture = tex;
+  mat.opacityTexture = tex;
+  mat.useAlphaFromDiffuseTexture = true;
+  mat.transparencyMode = Material.MATERIAL_ALPHATEST;
+  mat.alphaCutOff = opts.alphaCutOff ?? 0.4;
+  mat.backFaceCulling = false;
+  mat.specularColor = Color3.Black();
+  mat.ambientColor = new Color3(0.65, 0.65, 0.65);
+  mat.emissiveColor = opts.emissive || new Color3(0.18, 0.17, 0.19);
+  if (opts.diffuseTint) mat.diffuseColor = opts.diffuseTint;
+  plane.material = mat;
+
+  let contact = null;
+  if (opts.contactShadow !== false) {
+    contact = MeshBuilder.CreateGround(
+      (opts.name || 'sprite') + '_cshadow',
+      { width: width * (opts.shadowScale ?? 0.72), height: width * (opts.shadowScale ?? 0.46) },
+      scene,
+    );
+    contact.position.y = 0.025;
+    contact.parent = root;
+    contact.isPickable = false;
+    contact.renderingGroupId = 0;
+    const cm = new StandardMaterial((opts.name || 'sprite') + '_csmat', scene);
+    cm.diffuseTexture = getContactShadowTexture(scene);
+    cm.useAlphaFromDiffuseTexture = true;
+    cm.disableLighting = true;
+    cm.disableDepthWrite = true;
+    contact.material = cm;
+  }
+
+  let proxy = null;
+  if (opts.shadowGen && opts.shadowProxy) {
+    proxy = MeshBuilder.CreateCylinder(
+      (opts.name || 'sprite') + '_shproxy',
+      { diameter: Math.max(0.45, width * 0.35), height: Math.max(0.8, height * 0.8), tessellation: 8 },
+      scene,
+    );
+    proxy.position.y = height * 0.4;
+    proxy.parent = root;
+    proxy.isPickable = false;
+    proxy.visibility = 0.0005;
+    opts.shadowGen.addShadowCaster(proxy, false);
+  }
+
+  return {
+    root,
+    plane,
+    mat,
+    tex,
+    contact,
+    proxy,
+    setFlipX(flipped) {
+      plane.scaling.x = flipped ? -1 : 1;
+    },
+    dispose() {
+      if (proxy && opts.shadowGen) opts.shadowGen.removeShadowCaster(proxy);
+      root.dispose(false, true);
+    },
+  };
+}
+
+/**
+ * Soft additive glow sprite for windows, monitors, beacons & lanterns.
+ */
+export function createGlowSprite(scene, opts = {}) {
+  const size = opts.size ?? 2.4;
+  const plane = MeshBuilder.CreatePlane(opts.name || 'glowSpr', { width: size, height: size }, scene);
+  if (opts.parent) plane.parent = opts.parent;
+  if (opts.position) plane.position.copyFrom(opts.position);
+  plane.billboardMode = Mesh.BILLBOARDMODE_ALL;
+  plane.isPickable = false;
+  plane.renderingGroupId = opts.renderingGroupId ?? 2;
+
+  const mat = new StandardMaterial((opts.name || 'glowSpr') + '_m', scene);
+  mat.diffuseTexture = getSoftGlowTexture(scene);
+  mat.useAlphaFromDiffuseTexture = true;
+  mat.disableLighting = true;
+  mat.disableDepthWrite = true;
+  mat.emissiveColor = opts.color ? opts.color.clone() : new Color3(1.0, 0.72, 0.36);
+  mat.alpha = opts.alpha ?? 0.42;
+  mat.alphaMode = 2; // ALPHA_ADD
+  plane.material = mat;
+  return { mesh: plane, mat, baseAlpha: opts.alpha ?? 0.42 };
 }
 
 /**
@@ -155,9 +325,10 @@ export class AnimatedSprite8D {
       scene,
     );
     this.plane.bakeTransformIntoVertices(Matrix.Translation(0, this.height * 0.5, 0));
-    this.plane.billboardMode = Mesh.BILLBOARDMODE_Y;
+    this.plane.billboardMode = Mesh.BILLBOARDMODE_ALL;
     this.plane.parent = this.root;
     this.plane.isPickable = false;
+    this.plane.renderingGroupId = 2;
 
     this.mat = new StandardMaterial((opts.name || 'anim8d') + '_mat', scene);
     this.mat.useAlphaFromDiffuseTexture = true;
@@ -165,8 +336,8 @@ export class AnimatedSprite8D {
     this.mat.alphaCutOff = opts.alphaCutOff ?? 0.38;
     this.mat.backFaceCulling = false;
     this.mat.specularColor = Color3.Black();
-    this.mat.ambientColor = new Color3(0.55, 0.55, 0.55);
-    this.baseEmissive = opts.emissive ? opts.emissive.clone() : new Color3(0.14, 0.14, 0.16);
+    this.mat.ambientColor = new Color3(0.65, 0.65, 0.65);
+    this.baseEmissive = opts.emissive ? opts.emissive.clone() : new Color3(0.24, 0.24, 0.26);
     this.mat.emissiveColor = this.baseEmissive.clone();
     this.plane.material = this.mat;
 
@@ -179,11 +350,12 @@ export class AnimatedSprite8D {
     this.contact.position.y = 0.03;
     this.contact.parent = this.root;
     this.contact.isPickable = false;
+    this.contact.renderingGroupId = 0;
     const cm = new StandardMaterial((opts.name || 'anim8d') + '_csmat', scene);
     cm.diffuseTexture = getContactShadowTexture(scene);
     cm.useAlphaFromDiffuseTexture = true;
     cm.disableLighting = true;
-    cm.zOffset = -1;
+    cm.disableDepthWrite = true;
     this.contact.material = cm;
 
     // Thin shadow caster proxy
@@ -233,13 +405,21 @@ export class AnimatedSprite8D {
   }
 
   /**
-   * dx, dz: world facing vector (+Z north, +X east)
-   * cameraAlpha: active ArcRotateCamera alpha
+   * Projects Babylon facing vector (dx, dz) onto active camera screen basis { fwdX, fwdZ, rightX, rightZ }.
    */
+  setFacingWithBasis(dx, dz, basis) {
+    if (dx * dx + dz * dz < 0.0004 || !basis) return;
+    const sx = dx * basis.rightX + dz * basis.rightZ;
+    const sy = dx * basis.fwdX + dz * basis.fwdZ;
+    const angle = Math.atan2(sx, sy); // 0 = N (screen UP), +pi/2 = E (screen RIGHT), pi = S (screen DOWN)
+    this.dirRow = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
+    this._applyUV();
+  }
+
+  // Legacy helper kept for compatibility
   setFacingVector(dx, dz, cameraAlpha) {
-    if (dx * dx + dz * dz < 0.0004) return;
-    const worldAngle = Math.atan2(dx, dz); // 0 = N (+Z), pi/2 = E (+X), pi = S (-Z), -pi/2 = W (-X)
     const camDelta = cameraAlpha + Math.PI / 2;
+    const worldAngle = Math.atan2(dx, dz);
     let rel = worldAngle + camDelta;
     while (rel < 0) rel += Math.PI * 2;
     while (rel >= Math.PI * 2) rel -= Math.PI * 2;
@@ -250,10 +430,6 @@ export class AnimatedSprite8D {
   triggerFlash(color = new Color3(1.0, 0.9, 0.72), duration = 0.14) {
     this.flashTimer = duration;
     this.mat.emissiveColor = color.clone();
-  }
-
-  setTint(color) {
-    this.mat.diffuseColor = color;
   }
 
   setVisible(visible) {

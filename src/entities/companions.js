@@ -107,7 +107,7 @@ export function createCompanions(app) {
     }
   }
 
-  function update(dt, playerState, cameraAlpha, zone) {
+  function update(dt, playerState, cameraBasis, zone) {
     const hide = Boolean(zone?.isInterior);
     for (const item of items) {
       item.root.setEnabled(!hide);
@@ -119,7 +119,6 @@ export function createCompanions(app) {
       const dz = tz - item.z;
       const dist = Math.hypot(dx, dz);
 
-      // Snap if far behind
       if (dist > 14) {
         item.x = tx;
         item.z = tz;
@@ -155,7 +154,7 @@ export function createCompanions(app) {
           item.glb.playClip(['idle', 'walk'], true, 0.85);
         }
       } else {
-        item.sprite.setFacingVector(item.faceX, item.faceZ, cameraAlpha);
+        item.sprite.setFacingWithBasis(item.faceX, item.faceZ, cameraBasis);
         item.sprite.setAction(running ? 'run' : 'walk');
         if (moving) {
           item.sprite.update(dt);

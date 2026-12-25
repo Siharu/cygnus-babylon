@@ -12,9 +12,33 @@ import {
   ImageProcessingConfiguration,
 } from '@babylonjs/core';
 
-export const BASE_ALPHA = -Math.PI / 2;
-export const BASE_BETA = 1.15;
-export const BASE_RADIUS = 17.5;
+// Exact 45° isometric alignment matching all Cygnus painted buildings, POIs & cutaway interiors:
+// logical (lx, lz) maps to Babylon world (lx, -lz) via fromIso(lx, lz).
+export const BASE_ALPHA = -Math.PI / 4;
+export const BASE_BETA = Math.acos(1 / Math.sqrt(3)); // ~35.264° elevation
+export const BASE_RADIUS = 38;
+
+export function fromIso(lx, lz, y = 0) {
+  return { x: lx, y, z: -lz };
+}
+
+export function fromIsoVec(lx, lz, y = 0) {
+  return new Vector3(lx, y, -lz);
+}
+
+/**
+ * Returns horizontal camera-screen basis vectors in Babylon XZ space.
+ * fwd = screen UP (away from camera), right = screen RIGHT.
+ */
+export function getCameraBasis(camera) {
+  const dx = camera.target.x - camera.position.x;
+  const dz = camera.target.z - camera.position.z;
+  const len = Math.hypot(dx, dz) || 1;
+  const fwdX = dx / len;
+  const fwdZ = dz / len;
+  // Left-handed cross((0,1,0), (fwdX,0,fwdZ)) = (fwdZ, 0, -fwdX)
+  return { fwdX, fwdZ, rightX: fwdZ, rightZ: -fwdX };
+}
 
 export function createBabylonApp(canvas) {
   const engine = new Engine(canvas, true, {
@@ -25,69 +49,75 @@ export function createBabylonApp(canvas) {
   });
 
   const scene = new Scene(engine);
-  scene.clearColor = new Color4(0.08, 0.1, 0.14, 1);
+  scene.clearColor = new Color4(0.05, 0.08, 0.12, 1);
   scene.fogMode = Scene.FOGMODE_EXP2;
-  scene.fogDensity = 0.01;
-  scene.fogColor = new Color3(0.14, 0.17, 0.22);
+  scene.fogDensity = 0.008;
+  scene.fogColor = new Color3(0.1, 0.14, 0.2);
 
-  // HD-2D tilted perspective camera (+X right, +Z north/into screen, -Z south/toward viewer)
-  const camera = new ArcRotateCamera('hd2dCam', BASE_ALPHA, BASE_BETA, BASE_RADIUS, new Vector3(0, 1.4, 0), scene);
-  camera.fov = 0.56;
-  camera.minZ = 0.25;
-  camera.maxZ = 280;
-  camera.lowerBetaLimit = 0.62;
-  camera.upperBetaLimit = 1.28;
-  camera.lowerRadiusLimit = 8.5;
-  camera.upperRadiusLimit = 26;
-  camera.wheelPrecision = 24;
+  // Clean rendering group layering:
+  // 0 = sky, blended terrain, interior floor tiles, ground light pools & decals
+  // 1 = cutaway interior back/left walls & wallart (back-to-front sorted)
+  // 2 = all standing sprites (buildings, POIs, props, trees, characters, GLBs)
+  scene.setRenderingAutoClearDepthStencil(1, false, false, false);
+  scene.setRenderingAutoClearDepthStencil(2, true, false, false);
+
+  // Telephoto HD-2D perspective: keeps isometric art undistorted with subtle real 3D parallax
+  const camera = new ArcRotateCamera('hd2dCam', BASE_ALPHA, BASE_BETA, BASE_RADIUS, new Vector3(0, 1.0, 0), scene);
+  camera.fov = 0.34;
+  camera.minZ = 0.5;
+  camera.maxZ = 320;
+  camera.lowerBetaLimit = 0.72;
+  camera.upperBetaLimit = 1.16;
+  camera.lowerRadiusLimit = 16;
+  camera.upperRadiusLimit = 80;
+  camera.wheelPrecision = 14;
   camera.panningSensibility = 0;
 
-  // Main directional sun/moon light with PCF dynamic shadows
+  // Main directional sun/moon light with soft PCF dynamic shadows
   const sunLight = new DirectionalLight('sunLight', new Vector3(-0.45, -0.82, 0.36).normalize(), scene);
-  sunLight.position = new Vector3(18, 32, -14);
-  sunLight.intensity = 2.1;
+  sunLight.position = new Vector3(24, 38, -22);
+  sunLight.intensity = 2.0;
   sunLight.diffuse = new Color3(1.0, 0.94, 0.84);
-  sunLight.specular = new Color3(0.45, 0.43, 0.38);
+  sunLight.specular = new Color3(0.35, 0.34, 0.32);
   sunLight.shadowMinZ = 2;
-  sunLight.shadowMaxZ = 90;
+  sunLight.shadowMaxZ = 110;
 
   const hemiLight = new HemisphericLight('hemiLight', new Vector3(0, 1, 0), scene);
-  hemiLight.intensity = 0.9;
-  hemiLight.diffuse = new Color3(0.74, 0.82, 0.94);
-  hemiLight.groundColor = new Color3(0.32, 0.3, 0.27);
+  hemiLight.intensity = 1.05;
+  hemiLight.diffuse = new Color3(0.76, 0.84, 0.95);
+  hemiLight.groundColor = new Color3(0.34, 0.32, 0.28);
 
   const shadowGen = new ShadowGenerator(1024, sunLight);
   shadowGen.usePercentageCloserFiltering = true;
   shadowGen.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
   shadowGen.bias = 0.0008;
-  shadowGen.normalBias = 0.025;
-  shadowGen.darkness = 0.52;
+  shadowGen.normalBias = 0.03;
+  shadowGen.darkness = 0.54;
 
-  // Post-processing pipeline (ACES Filmic + subtle bloom + vignette + optional DoF)
+  // ACES Filmic tone mapping + gentle bloom + vignette + optional DoF
   const pipeline = new DefaultRenderingPipeline('hd2dPipeline', true, scene, [camera]);
   pipeline.samples = 1;
   pipeline.bloomEnabled = true;
-  pipeline.bloomThreshold = 0.76;
-  pipeline.bloomWeight = 0.26;
-  pipeline.bloomKernel = 48;
+  pipeline.bloomThreshold = 0.8;
+  pipeline.bloomWeight = 0.22;
+  pipeline.bloomKernel = 40;
   pipeline.bloomScale = 0.5;
 
   pipeline.imageProcessingEnabled = true;
   pipeline.imageProcessing.toneMappingEnabled = true;
   pipeline.imageProcessing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-  pipeline.imageProcessing.exposure = 1.08;
+  pipeline.imageProcessing.exposure = 1.06;
   pipeline.imageProcessing.contrast = 1.08;
   pipeline.imageProcessing.vignetteEnabled = true;
-  pipeline.imageProcessing.vignetteWeight = 1.6;
-  pipeline.imageProcessing.vignetteStretch = 0.15;
+  pipeline.imageProcessing.vignetteWeight = 1.35;
+  pipeline.imageProcessing.vignetteStretch = 0.12;
   pipeline.imageProcessing.vignetteColor = new Color4(0.02, 0.03, 0.05, 1);
 
   pipeline.depthOfFieldEnabled = false;
-  pipeline.depthOfField.focalLength = 85;
-  pipeline.depthOfField.fStop = 4.2;
+  pipeline.depthOfField.focalLength = 95;
+  pipeline.depthOfField.fStop = 4.6;
   pipeline.depthOfField.focusDistance = BASE_RADIUS * 1000;
 
-  // Camera follow + subtle shake + Q/E orbit offset
   let targetPos = new Vector3(0, 1.0, 0);
   let targetAlphaOffset = 0;
   let desiredRadius = BASE_RADIUS;
@@ -100,7 +130,8 @@ export function createBabylonApp(canvas) {
   }
 
   function nudgeOrbit(dir) {
-    targetAlphaOffset = Math.max(-0.58, Math.min(0.58, targetAlphaOffset + dir));
+    // Clamp subtle parallax orbit so painted isometric buildings & walls always read true
+    targetAlphaOffset = Math.max(-0.22, Math.min(0.22, targetAlphaOffset + dir));
   }
 
   function setCameraProfile({ radius, beta, resetOrbit = false } = {}) {
@@ -143,12 +174,11 @@ export function createBabylonApp(canvas) {
 
     camera.target.set(targetPos.x + sx, targetPos.y + sy, targetPos.z + sz);
 
-    // Keep shadow frustum centered near player
     const sunDir = sunLight.direction;
     sunLight.position.set(
-      focusPoint.x - sunDir.x * 28,
-      focusPoint.y - sunDir.y * 28,
-      focusPoint.z - sunDir.z * 28,
+      focusPoint.x - sunDir.x * 36,
+      focusPoint.y - sunDir.y * 36,
+      focusPoint.z - sunDir.z * 36,
     );
 
     if (pipeline.depthOfFieldEnabled) {

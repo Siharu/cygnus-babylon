@@ -1,9 +1,9 @@
 import './ui/styles.css';
-import { Vector3, Plane, Ray } from '@babylonjs/core';
-import { createBabylonApp } from './engine/babylonApp.js';
+import { Vector3, Plane } from '@babylonjs/core';
+import { createBabylonApp, getCameraBasis, fromIso, BASE_ALPHA } from './engine/babylonApp.js';
 import { createAtmosphere } from './engine/atmosphere.js';
 import { buildStationZone } from './world/stationZone.js';
-import { buildRelayInterior, buildDepotInterior } from './world/interiors.js';
+import { buildRelayInterior, buildDepotInterior, buildCottageInterior } from './world/interiors.js';
 import { buildSilvanZone } from './world/silvanZone.js';
 import { buildCityZone } from './world/cityZone.js';
 import { createPlayer } from './entities/player.js';
@@ -17,6 +17,7 @@ const ZONE_BUILDERS = {
   station: buildStationZone,
   relay_interior: buildRelayInterior,
   depot_interior: buildDepotInterior,
+  cottage_interior: buildCottageInterior,
   silvan: buildSilvanZone,
   city: buildCityZone,
 };
@@ -41,7 +42,6 @@ let modelMode = 'sprite';
 let nearbyInteract = null;
 let downedCooldown = 0;
 
-// Input state
 const keys = new Set();
 let mouseAim = null;
 const groundPlane = Plane.FromPositionAndNormal(Vector3.Zero(), Vector3.Up());
@@ -155,7 +155,7 @@ const hud = createHud({
     player.state.hasCrowbar = Boolean(s.hasCrowbar);
     if (s.tod) atmosphere.setTimeOfDay(s.tod);
     if (s.weather) atmosphere.setWeather(s.weather);
-    await loadZone(s.zoneId || 'station', { x: s.px ?? -4.2, z: s.pz ?? -3.5 });
+    await loadZone(s.zoneId || 'station', s.px !== undefined ? { x: s.px, z: s.pz } : null);
     gamePhase = 'PLAYING';
     hud.showGameplay();
   },
@@ -168,7 +168,7 @@ const hud = createHud({
     player.state.flashlightOn = true;
     atmosphere.setTimeOfDay('night');
     atmosphere.setWeather('rain');
-    await loadZone('city', { x: 0, z: 24.5 });
+    await loadZone('city', fromIso(0, 32));
     gamePhase = 'PLAYING';
     hud.showGameplay();
     hud.showBanner('Visual Showcase · Unnamed City · Night Rain · Press M for 3D GLBs', 6.5);
@@ -208,7 +208,10 @@ const hud = createHud({
   onToggleMute: () => {
     sound.setMuted(!sound.isMuted());
   },
-  onJumpZone: (zoneId) => transitionTo(zoneId),
+  onJumpZone: (zoneId) => {
+    hud.clearDialogue();
+    transitionTo(zoneId);
+  },
 });
 
 function interactCtx() {
@@ -297,9 +300,9 @@ window.addEventListener('keydown', async (ev) => {
     ev.preventDefault();
     const ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
     const iy = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
-    const camYaw = -(app.camera.alpha + Math.PI / 2);
-    const rx = ix * Math.cos(camYaw) - iy * Math.sin(camYaw);
-    const rz = ix * Math.sin(camYaw) + iy * Math.cos(camYaw);
+    const basis = getCameraBasis(app.camera);
+    const rx = ix * basis.rightX + iy * basis.fwdX;
+    const rz = ix * basis.rightZ + iy * basis.fwdZ;
     player.tryRoll(rx, rz, sound);
   } else if (code === 'KeyJ') {
     player.tryAttack('quick', undefined, undefined, sound);
@@ -323,7 +326,7 @@ window.addEventListener('keyup', (ev) => {
   keys.delete(ev.code);
 });
 
-// Expose lightweight debug handle for automated Playwright verification
+// Lightweight debug handle for Playwright verification
 window.__CYGNUS = {
   getState: () => ({
     phase: gamePhase,
@@ -336,7 +339,11 @@ window.__CYGNUS = {
     enemies: enemies.getStats(),
     activeEnemies: enemies.getActiveCount(),
   }),
-  jumpZone: (id, sp) => { hud.clearDialogue(); return transitionTo(id, sp); },
+  fromIso,
+  jumpZone: (id, sp) => {
+    hud.clearDialogue();
+    return transitionTo(id, sp);
+  },
   setTod: (t) => atmosphere.setTimeOfDay(t),
   setWeather: (w) => {
     atmosphere.setWeather(w);
@@ -354,7 +361,6 @@ window.__CYGNUS = {
   nudgeOrbit: (d) => app.nudgeOrbit(d),
 };
 
-// Initial boot: show Station 01 gently behind title screen
 hud.showTitle(hasSave());
 loadZone('station').catch((err) => console.error('Initial zone failed:', err));
 
@@ -363,11 +369,11 @@ app.engine.runRenderLoop(() => {
   timeSec += dt;
 
   if (gamePhase === 'TITLE') {
-    // Gentle scenic orbit of Station 01 behind the title card
-    atmosphere.update(dt, new Vector3(0, 1.5, 4));
+    const tPt = fromIso(-8, 4);
+    atmosphere.update(dt, new Vector3(tPt.x, 1.5, tPt.z));
     currentZone?.update?.(dt, timeSec);
-    app.camera.target.set(-1.5, 2.2, 6);
-    app.camera.alpha = -Math.PI / 2 + Math.sin(timeSec * 0.18) * 0.25;
+    app.camera.target.set(tPt.x, 2.0, tPt.z);
+    app.camera.alpha = BASE_ALPHA + Math.sin(timeSec * 0.16) * 0.12;
     app.scene.render();
     return;
   }
@@ -376,10 +382,10 @@ app.engine.runRenderLoop(() => {
     if (hitStopTimer > 0) {
       hitStopTimer -= dt;
     } else {
-      // Camera orbit keys (Q / Z)
-      if (keys.has('KeyQ')) app.nudgeOrbit(-dt * 1.4);
-      if (keys.has('KeyZ')) app.nudgeOrbit(dt * 1.4);
+      if (keys.has('KeyQ')) app.nudgeOrbit(-dt * 0.9);
+      if (keys.has('KeyZ')) app.nudgeOrbit(dt * 0.9);
 
+      const basis = getCameraBasis(app.camera);
       const input = {
         x: (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0),
         y: (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0),
@@ -389,7 +395,7 @@ app.engine.runRenderLoop(() => {
 
       player.update(dt, {
         input,
-        cameraAlpha: app.camera.alpha,
+        cameraBasis: basis,
         zone: currentZone,
         isRaining: atmosphere.isRaining,
         aimPoint: mouseAim,
@@ -402,12 +408,12 @@ app.engine.runRenderLoop(() => {
         },
       });
 
-      companions.update(dt, player.state, app.camera.alpha, currentZone);
+      companions.update(dt, player.state, basis, currentZone);
 
       enemies.update(
         dt,
         player,
-        app.camera.alpha,
+        basis,
         currentZone,
         app,
         sound,
@@ -415,18 +421,16 @@ app.engine.runRenderLoop(() => {
         (name) => hud.showBanner(`${name} spotted you!`, 2.2),
       );
 
-      // Clean downed recovery (never locks screen!)
       if (player.state.hp <= 0 && downedCooldown <= 0) {
         downedCooldown = 2.0;
         hud.showDialogue('SHU', 'Shu pulls you clear of the avenue and drags you back to Station 01.', 4.5);
-        transitionTo('station', { x: -4.2, z: -3.5 }).then(() => {
+        transitionTo('station', fromIso(-6.5, 4.5)).then(() => {
           player.state.hp = 60;
           player.state.stamina = 100;
           downedCooldown = 0;
         });
       }
 
-      // Find nearest interactable
       nearbyInteract = null;
       let bestDist = Infinity;
       for (const it of currentZone.interactables || []) {
@@ -438,7 +442,6 @@ app.engine.runRenderLoop(() => {
         }
       }
 
-      // Periodic autosave ONLY while PLAYING
       saveTimer += dt;
       if (saveTimer >= 15) {
         saveTimer = 0;
@@ -449,7 +452,7 @@ app.engine.runRenderLoop(() => {
     currentZone.update?.(dt, timeSec);
     atmosphere.update(dt, new Vector3(player.state.x, 1.0, player.state.z));
     app.updateCamera(
-      new Vector3(player.state.x + player.state.faceX * 0.9, 1.05, player.state.z + player.state.faceZ * 0.9),
+      new Vector3(player.state.x + player.state.faceX * 0.7, 1.05, player.state.z + player.state.faceZ * 0.7),
       dt,
     );
 

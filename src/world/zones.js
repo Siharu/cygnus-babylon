@@ -331,101 +331,165 @@ export function createPbrBuilding(scene, atmosphere, shadowGen, opts) {
  * 3D streetlamp with warm practical PointLight, silky gradient volumetric cone, and soft ground pool.
  */
 export function createStreetLamp(scene, atmosphere, shadowGen, opts) {
-  const { name = 'lamp', parent, x = 0, z = 0, height = 5.4, armDir = 1, flicker = false, color = new Color3(1.0, 0.74, 0.38), range = 16 } = opts;
+  const {
+    name = 'lamp', parent, x = 0, z = 0, height = 5.4, armDir = 1,
+    flicker = false, color = new Color3(1.0, 0.74, 0.38), range = 16,
+    spriteUrl = null, flip = false, withLight = true,
+  } = opts;
 
   const root = new TransformNode(name, scene);
   root.position.set(x, 0, z);
   if (parent) root.parent = parent;
 
-  const metalMat = new PBRMaterial(`${name}_metal`, scene);
-  metalMat.albedoColor = new Color3(0.16, 0.18, 0.21);
-  metalMat.metallic = 0.72;
-  metalMat.roughness = 0.48;
+  let bulbX = armDir * 1.28;
+  let bulbY = height - 0.26;
+  let glowSpr = null;
 
-  const pole = MeshBuilder.CreateCylinder(`${name}_pole`, { diameterTop: 0.12, diameterBottom: 0.2, height, tessellation: 8 }, scene);
-  pole.position.y = height * 0.5;
-  pole.material = metalMat;
-  pole.parent = root;
-  if (shadowGen) shadowGen.addShadowCaster(pole, false);
+  if (spriteUrl) {
+    // Authentic painted streetlamp sprite (SRC-059)
+    const w = height * (51 / 139);
+    const poleSpr = MeshBuilder.CreatePlane(`${name}_spr`, { width: w, height, sideOrientation: 2 }, scene);
+    poleSpr.position.y = height * 0.5;
+    if (flip) poleSpr.scaling.x = -1;
+    poleSpr.billboardMode = 7; // BILLBOARDMODE_ALL
+    poleSpr.parent = root;
+    poleSpr.isPickable = false;
+    poleSpr.renderingGroupId = 2;
+    const pTex = new Texture(spriteUrl, scene, true, true, Texture.NEAREST_SAMPLINGMODE);
+    pTex.hasAlpha = true;
+    const pMat = new StandardMaterial(`${name}_sprMat`, scene);
+    pMat.diffuseTexture = pTex;
+    pMat.opacityTexture = pTex;
+    pMat.useAlphaFromDiffuseTexture = true;
+    pMat.transparencyMode = 1; // ALPHATEST
+    pMat.alphaCutOff = 0.35;
+    pMat.specularColor = Color3.Black();
+    pMat.ambientColor = new Color3(0.65, 0.65, 0.65);
+    pMat.emissiveColor = new Color3(0.18, 0.17, 0.19);
+    poleSpr.material = pMat;
 
-  const base = MeshBuilder.CreateCylinder(`${name}_base`, { diameter: 0.44, height: 0.35, tessellation: 8 }, scene);
-  base.position.y = 0.175;
-  base.material = metalMat;
-  base.parent = root;
+    // Soft additive bulb glow pinned cleanly to the lamp hood pixel coordinate
+    const hoodGlow = MeshBuilder.CreatePlane(`${name}_hglow`, { width: 1.9, height: 1.9 }, scene);
+    hoodGlow.parent = poleSpr;
+    hoodGlow.position.set(-0.22 * w, height * 0.42, -0.05);
+    hoodGlow.isPickable = false;
+    hoodGlow.renderingGroupId = 2;
+    const hgMat = new StandardMaterial(`${name}_hgMat`, scene);
+    hgMat.diffuseTexture = getLightPoolTexture(scene);
+    hgMat.useAlphaFromDiffuseTexture = true;
+    hgMat.disableLighting = true;
+    hgMat.disableDepthWrite = true;
+    hgMat.emissiveColor = color.clone();
+    hgMat.alpha = 0.72;
+    hgMat.alphaMode = 2;
+    hoodGlow.material = hgMat;
+    glowSpr = { mesh: hoodGlow, mat: hgMat };
 
-  const arm = MeshBuilder.CreateBox(`${name}_arm`, { width: 1.45, height: 0.1, depth: 0.1 }, scene);
-  arm.position.set(armDir * 0.65, height - 0.1, 0);
-  arm.material = metalMat;
-  arm.parent = root;
+    // Approximate world offset along camera-right axis for ground pool & cone
+    bulbX = flip ? 0.35 : -0.35;
+    bulbY = height * 0.78;
+  } else {
+    const metalMat = new PBRMaterial(`${name}_metal`, scene);
+    metalMat.albedoColor = new Color3(0.16, 0.18, 0.21);
+    metalMat.metallic = 0.72;
+    metalMat.roughness = 0.48;
 
-  const bulbX = armDir * 1.28;
-  const bulbY = height - 0.26;
-  const bulb = MeshBuilder.CreateSphere(`${name}_bulb`, { diameter: 0.34, segments: 8 }, scene);
-  bulb.position.set(bulbX, bulbY, 0);
-  bulb.parent = root;
-  const bulbMat = new StandardMaterial(`${name}_bulbMat`, scene);
-  bulbMat.disableLighting = true;
-  bulbMat.emissiveColor = color.clone();
-  bulb.material = bulbMat;
+    const pole = MeshBuilder.CreateCylinder(`${name}_pole`, { diameterTop: 0.12, diameterBottom: 0.2, height, tessellation: 8 }, scene);
+    pole.position.y = height * 0.5;
+    pole.material = metalMat;
+    pole.parent = root;
+    pole.renderingGroupId = 2;
+    if (shadowGen) shadowGen.addShadowCaster(pole, false);
 
-  // Silky Fresnel + vertical gradient cone (no hard polygon edge!)
+    const base = MeshBuilder.CreateCylinder(`${name}_base`, { diameter: 0.44, height: 0.35, tessellation: 8 }, scene);
+    base.position.y = 0.175;
+    base.material = metalMat;
+    base.parent = root;
+    base.renderingGroupId = 2;
+
+    const arm = MeshBuilder.CreateBox(`${name}_arm`, { width: 1.45, height: 0.1, depth: 0.1 }, scene);
+    arm.position.set(armDir * 0.65, height - 0.1, 0);
+    arm.material = metalMat;
+    arm.parent = root;
+    arm.renderingGroupId = 2;
+
+    const bulb = MeshBuilder.CreateSphere(`${name}_bulb`, { diameter: 0.34, segments: 8 }, scene);
+    bulb.position.set(bulbX, bulbY, 0);
+    bulb.parent = root;
+    bulb.renderingGroupId = 2;
+    const bulbMat = new StandardMaterial(`${name}_bulbMat`, scene);
+    bulbMat.disableLighting = true;
+    bulbMat.emissiveColor = color.clone();
+    bulb.material = bulbMat;
+    glowSpr = { mesh: bulb, mat: bulbMat, solid: true };
+  }
+
+  // Silky Fresnel + vertical gradient cone
   const cone = MeshBuilder.CreateCylinder(
     `${name}_cone`,
-    { diameterTop: 0.32, diameterBottom: 5.2, height: height - 0.35, tessellation: 20, openEnded: true },
+    { diameterTop: 0.3, diameterBottom: 5.2, height: bulbY, tessellation: 20, openEnded: true },
     scene,
   );
-  cone.position.set(bulbX, (height - 0.35) * 0.5 + 0.05, 0);
+  cone.position.set(bulbX, bulbY * 0.5, 0);
   cone.parent = root;
   cone.isPickable = false;
+  cone.renderingGroupId = 2;
   const coneMat = new ShaderMaterial(`${name}_coneMat`, scene, 'lampCone', {
     attributes: ['position', 'normal', 'uv'],
     uniforms: ['world', 'worldViewProjection', 'uCamPos', 'uColor', 'uAlpha'],
     needAlphaBlending: true,
   });
   coneMat.setColor3('uColor', color);
-  coneMat.setFloat('uAlpha', 0.2);
-  coneMat.setVector3('uCamPos', scene.activeCamera ? scene.activeCamera.globalPosition : new Vector3(0, 8, -16));
+  coneMat.setFloat('uAlpha', 0.16);
+  coneMat.setVector3('uCamPos', scene.activeCamera ? scene.activeCamera.globalPosition : new Vector3(0, 12, -16));
   coneMat.onBindObservable.add(() => {
-    if (scene.activeCamera) {
-      coneMat.setVector3('uCamPos', scene.activeCamera.globalPosition);
-    }
+    if (scene.activeCamera) coneMat.setVector3('uCamPos', scene.activeCamera.globalPosition);
   });
   coneMat.backFaceCulling = false;
   coneMat.depthWrite = false;
-  coneMat.alphaMode = 2; // ALPHA_ADD
+  coneMat.alphaMode = 2;
   cone.material = coneMat;
 
-  // Soft additive ground pool glow
-  const pool = MeshBuilder.CreateGround(`${name}_pool`, { width: 7.4, height: 7.4 }, scene);
+  // Soft additive ground pool glow (renderingGroupId = 0 so it sits cleanly under sprites/feet)
+  const pool = MeshBuilder.CreateGround(`${name}_pool`, { width: 8.6, height: 8.6 }, scene);
   pool.position.set(bulbX, 0.04, 0);
   pool.parent = root;
   pool.isPickable = false;
+  pool.renderingGroupId = 0;
   const poolMat = new StandardMaterial(`${name}_poolMat`, scene);
   poolMat.diffuseTexture = getLightPoolTexture(scene);
   poolMat.useAlphaFromDiffuseTexture = true;
   poolMat.disableLighting = true;
+  poolMat.disableDepthWrite = true;
   poolMat.emissiveColor = color.clone();
-  poolMat.alpha = 0.26;
-  poolMat.alphaMode = 2; // ALPHA_ADD
-  poolMat.zOffset = -2;
+  poolMat.alpha = 0.28;
+  poolMat.alphaMode = 2;
   pool.material = poolMat;
 
-  const light = new PointLight(`${name}_plight`, new Vector3(x + bulbX, bulbY - 0.2, z), scene);
-  light.diffuse = color.clone();
-  light.specular = color.scale(0.5);
-  light.range = range;
-  light.intensity = 2.6;
+  // Only allocate real dynamic PointLight when requested (keeps scene well under WebGL2 14-UBO limit!)
+  let light = null;
+  if (withLight) {
+    light = new PointLight(`${name}_plight`, new Vector3(x + bulbX, bulbY - 0.1, z), scene);
+    light.diffuse = color.clone();
+    light.specular = color.scale(0.32);
+    light.range = range;
+    light.intensity = 2.4;
+  }
 
   let baseFactor = 1;
   const unsub = atmosphere
     ? atmosphere.onLampFactor((lf) => {
         baseFactor = lf;
-        light.intensity = 2.8 * lf;
-        coneMat.setFloat('uAlpha', Math.min(0.24, lf * 0.19));
-        poolMat.alpha = Math.min(0.32, lf * 0.26);
-        bulbMat.emissiveColor = color.scale(0.3 + lf * 0.95);
+        if (light) light.intensity = 2.6 * lf;
+        coneMat.setFloat('uAlpha', Math.min(0.18, lf * 0.14));
+        poolMat.alpha = Math.min(0.34, lf * 0.28);
         cone.setEnabled(lf > 0.05);
         pool.setEnabled(lf > 0.05);
+        if (glowSpr) {
+          glowSpr.mesh.setEnabled(lf > 0.05);
+          if (glowSpr.solid) glowSpr.mat.emissiveColor = color.scale(0.3 + lf * 0.95);
+          else glowSpr.mat.alpha = Math.min(0.85, lf * 0.72);
+        }
       })
     : null;
 
@@ -433,19 +497,19 @@ export function createStreetLamp(scene, atmosphere, shadowGen, opts) {
   return {
     root,
     light,
-    circle: { x, z, r: 0.32 },
+    circle: { x, z, r: 0.35 },
     update(time) {
       if (!flicker) return;
       const w = Math.sin(time * 9.3 + phase) * Math.sin(time * 23.1 + phase * 1.7);
       const mul = w > 0.72 ? 0.3 : w > 0.55 ? 0.68 : 1.0;
-      light.intensity = 2.8 * baseFactor * mul;
-      coneMat.setFloat('uAlpha', Math.min(0.24, baseFactor * 0.19 * mul));
-      poolMat.alpha = Math.min(0.32, baseFactor * 0.26 * mul);
-      bulbMat.emissiveColor = color.scale((0.3 + baseFactor * 0.95) * mul);
+      if (light) light.intensity = 2.6 * baseFactor * mul;
+      coneMat.setFloat('uAlpha', Math.min(0.18, baseFactor * 0.14 * mul));
+      poolMat.alpha = Math.min(0.34, baseFactor * 0.28 * mul);
+      if (glowSpr && !glowSpr.solid) glowSpr.mat.alpha = Math.min(0.85, baseFactor * 0.72 * mul);
     },
     dispose() {
       if (unsub) unsub();
-      light.dispose();
+      if (light) light.dispose();
     },
   };
 }
