@@ -1,14 +1,2 @@
 import { defineConfig } from 'vite';
-
-export default defineConfig({
-  base: './',
-  build: {
-    outDir: 'dist',
-    assetsInlineLimit: 0,
-    chunkSizeWarningLimit: 6000,
-  },
-  server: {
-    port: 5173,
-    open: false,
-  },
-});
+export default defineConfig({ server: { host: '0.0.0.0' }, preview: { host: '0.0.0.0' } });

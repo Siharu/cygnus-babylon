@@ -1,19 +1,17 @@
 {
-  "name": "cygnus-babylon",
+  "name": "cygnus-threejs-r187",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A Different Sky — Standalone Babylon.js HD-2D 3D diorama vertical slice",
   "scripts": {
-    "dev": "vite --port 5173",
+    "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "@babylonjs/core": "^7.40.0",
-    "@babylonjs/loaders": "^7.40.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "vite": "^6.0.0"
+    "vite": "6.4.1"
   }
 }
